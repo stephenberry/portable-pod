@@ -1,6 +1,8 @@
 error[E0277]: `Header` is not `Pod`, so its bytes are not portable across machines
   --> tests/ui/cross_crate_transparent_non_pod.rs:12:44
    |
+10 | macro_rules! mine {
+11 |     () => {
 12 |         cross_crate_fixture::wrap!(Wrapped($crate::Header));
    |                                            ^^^^^^^^^^^^^^ unsatisfied trait bound
 ...
@@ -26,4 +28,3 @@ help: the trait `Pod` is not implemented for `Header`
              i16
              i32
            and $N others
-   = note: this error originates in the macro `mine` (in Nightly builds, run with -Z macro-backtrace for more info)

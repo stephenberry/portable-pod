@@ -28,7 +28,6 @@ note: required for `Wrapper<bool>` to implement `Pod`
 ...
  8 | struct Wrapper<T>(T);
    |                   - unsatisfied trait bound
-   = help: consider manually implementing `Pod` to avoid undesired bounds
 note: required by a bound in `bytes_of`
   --> $DIR/src/bytes.rs
    |

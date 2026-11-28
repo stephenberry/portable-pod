@@ -54,4 +54,4 @@ note: required by a bound in `portable_pod::Pod::__LAYOUT_OK`
   |                       ^^^^ required by this bound in `Pod::__LAYOUT_OK`
 ...
   |     const __LAYOUT_OK: () = ();
-  |           ----------- required by a bound in this associated constant
+  |
