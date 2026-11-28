@@ -329,6 +329,7 @@ mod bit;
 #[cfg(feature = "alloc")]
 mod boxed;
 mod bytes;
+mod padding;
 pub mod shape;
 
 pub use bit::Bit;
@@ -470,6 +471,17 @@ pub unsafe trait Pod: Copy + 'static {
     /// lets the expansion call its methods without naming it. See DESIGN.md §12.
     #[doc(hidden)]
     const __SHAPE_FOLD: shape::Fold = shape::Fold::new();
+
+    /// Where a derived padding refusal is written, reached as `<() as Pod>::__PADDING`. Not part of
+    /// the public API.
+    ///
+    /// The derive's size equation proves a struct has no padding but cannot say where a gap is.
+    /// Its message is this report, written at compile time from each field's size and alignment
+    /// and only once the equation has failed: the first gap, the fields on either side with their
+    /// offsets, and the field that fills it exactly. Reached through the trait for the reason
+    /// `__SHAPE_FOLD` is, and its type is unnameable outside this crate. See DESIGN.md §5.1.
+    #[doc(hidden)]
+    const __PADDING: padding::PaddingReport = padding::PaddingReport::new();
 }
 
 /// Force `T`'s layout proof to be evaluated for this instantiation.

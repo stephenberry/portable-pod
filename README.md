@@ -63,12 +63,13 @@ under `repr(C)` rules out internal and tail padding alike:
 ```text
 error[E0080]: evaluation panicked: `Padded` has padding, so it cannot be `Pod`:
 `size_of::<Padded>()` exceeds the sum of its field sizes, and reading a padding byte observes
-uninitialized memory. Under `repr(C)` each field goes at the next offset that is a multiple of
-its alignment, and the size is rounded up to the struct's alignment, so a gap sits before any
-field more aligned than the offset it would otherwise take, and after the last field. Fields in
-declaration order: a: u8, b: u32. Reorder them widest-first, or insert explicit zeroed padding
-fields. Always-zero padding is not an escape: a typed copy leaves padding uninitialized however
-the value was built.
+uninitialized memory. It is 8 bytes and its fields sum to 5. The first gap is 3 bytes, after
+`a: u8` (1 byte at offset 0, ending at 1) and before `b: u32` (4 bytes, 4-aligned, at offset 4).
+To close it, a field at offset 1 can be at most 1-aligned, and `[u8; 3]` fits exactly. Under
+`repr(C)` each field goes at the next offset that is a multiple of its alignment, and the size is
+rounded up to the struct's alignment. Reorder the fields widest-first, or insert explicit zeroed
+padding fields. Always-zero padding is not an escape: a typed copy leaves padding uninitialized
+however the value was built.
 ```
 
 This works for generic types too, **per instantiation** — `Ring<3>` and `Ring<4>` are proved separately, and neither has to be named in a test:

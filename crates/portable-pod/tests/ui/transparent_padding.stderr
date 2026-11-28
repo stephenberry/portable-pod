@@ -1,4 +1,4 @@
-error[E0080]: evaluation panicked: `Widened` has padding, so it cannot be `Pod`: `size_of::<Widened>()` exceeds the size of its one field, `0: u32`, and reading a padding byte observes uninitialized memory. A one-field struct is larger than its field only when its `repr(align)` raises the alignment above the field's, which pads the tail. Remove the `align`, or drop `#[pod(transparent)]` and fill the gap with explicit zeroed padding fields.
+error[E0080]: evaluation panicked: `Widened` has padding, so it cannot be `Pod`: `size_of::<Widened>()` exceeds the size of its one field, and reading a padding byte observes uninitialized memory. It is 8 bytes and its fields sum to 4. The gap is 4 bytes at the end: the last field, `0: u32` (4 bytes at offset 0), ends at 4, and the size is rounded up to a multiple of the struct's 8-byte alignment. To close it, a field at offset 4 can be at most 4-aligned, and `[u8; 4]` fits exactly. A one-field struct is larger than its field only when its `repr(align)` raises the alignment above the field's. Remove the `align`, or drop `#[pod(transparent)]` and fill the gap with explicit zeroed padding fields.
  --> tests/ui/transparent_padding.rs:6:23
   |
 6 | #[derive(Clone, Copy, Pod)]
@@ -12,7 +12,7 @@ note: erroneous constant encountered
   |
   = note: this note originates in the derive macro `Pod` (in Nightly builds, run with -Z macro-backtrace for more info)
 
-error[E0080]: evaluation panicked: `Inner` has padding, so it cannot be `Pod`: `size_of::<Inner>()` exceeds the sum of its field sizes, and reading a padding byte observes uninitialized memory. Under `repr(C)` each field goes at the next offset that is a multiple of its alignment, and the size is rounded up to the struct's alignment, so a gap sits before any field more aligned than the offset it would otherwise take, and after the last field. Fields in declaration order: a: u8, b: [u32; N]. Reorder them widest-first, or insert explicit zeroed padding fields. Always-zero padding is not an escape: a typed copy leaves padding uninitialized however the value was built.
+error[E0080]: evaluation panicked: `Inner` has padding, so it cannot be `Pod`: `size_of::<Inner>()` exceeds the sum of its field sizes, and reading a padding byte observes uninitialized memory. It is 8 bytes and its fields sum to 5. The first gap is 3 bytes, after `a: u8` (1 byte at offset 0, ending at 1) and before `b: [u32; N]` (4 bytes, 4-aligned, at offset 4). To close it, a field at offset 1 can be at most 1-aligned, and `[u8; 3]` fits exactly. Under `repr(C)` each field goes at the next offset that is a multiple of its alignment, and the size is rounded up to the struct's alignment. Reorder the fields widest-first, or insert explicit zeroed padding fields. Always-zero padding is not an escape: a typed copy leaves padding uninitialized however the value was built.
   --> tests/ui/transparent_padding.rs:11:23
    |
 11 | #[derive(Clone, Copy, Pod)]

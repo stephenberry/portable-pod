@@ -1,0 +1,13 @@
+error[E0080]: evaluation panicked: `Record` has padding, so it cannot be `Pod`: `size_of::<Record>()` exceeds the sum of its field sizes, and reading a padding byte observes uninitialized memory. It is 24 bytes and its fields sum to 15. The first gap is 2 bytes, after `kind: u16` (2 bytes at offset 4, ending at 6) and before `stamp: u64` (8 bytes, 8-aligned, at offset 8). 7 bytes more of padding follow it, and closing this gap moves the report to the next. To close it, a field at offset 6 can be at most 2-aligned, and `[u8; 2]` fits exactly. Under `repr(C)` each field goes at the next offset that is a multiple of its alignment, and the size is rounded up to the struct's alignment. Reorder the fields widest-first, or insert explicit zeroed padding fields. Always-zero padding is not an escape: a typed copy leaves padding uninitialized however the value was built.
+ --> tests/ui/internal_padding_later_field.rs:2:23
+  |
+2 | #[derive(Clone, Copy, Pod)]
+  |                       ^^^ evaluation of `<Record as portable_pod::Pod>::__LAYOUT_OK` failed here
+
+note: erroneous constant encountered
+ --> tests/ui/internal_padding_later_field.rs:2:23
+  |
+2 | #[derive(Clone, Copy, Pod)]
+  |                       ^^^
+  |
+  = note: this note originates in the derive macro `Pod` (in Nightly builds, run with -Z macro-backtrace for more info)
